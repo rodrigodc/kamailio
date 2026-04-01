@@ -25,6 +25,7 @@ int nio_is_incoming;
 str nio_msg_avp_param;
 avp_name_t nio_msg_avp_name;
 avp_flags_t nio_msg_avp_type;
+static sr_net_info_t *nio_evrt_netinfo = NULL;
 
 /**
  * init nio function
@@ -92,6 +93,7 @@ int nio_msg_received(sr_event_param_t *evp)
 	int_str avp_value;
 	struct usr_avp *avp;
 	struct run_act_ctx ra_ctx;
+	sr_net_info_t netinfo;
 
 	obuf = (str *)evp->data;
 
@@ -104,8 +106,10 @@ int nio_msg_received(sr_event_param_t *evp)
 	msg.len = obuf->len;
 	msg.rcv = *evp->rcv;
 
-	// DEBUG
-	fprintf(stderr, "[incoming] RCV: %p - DST: %p\n", evp->rcv, evp->dst);
+	nio_evrt_netinfo = &netinfo;
+	memset(&netinfo, 0, sizeof(sr_net_info_t));
+	netinfo.rcv = evp->rcv;
+	netinfo.dst = evp->dst;
 
 	nio_is_incoming = 1;
 	init_run_actions_ctx(&ra_ctx);
@@ -156,9 +160,7 @@ int nio_msg_sent(sr_event_param_t *evp)
 	struct usr_avp *avp;
 	struct run_act_ctx ra_ctx;
 	str nbuf = STR_NULL;
-	struct ip_addr ip;
-	str s;
-	int port;
+	sr_net_info_t netinfo;
 
 	obuf = (str *)evp->data;
 
@@ -170,20 +172,10 @@ int nio_msg_sent(sr_event_param_t *evp)
 	msg.buf = obuf->s;
 	msg.len = obuf->len;
 
-	// get destination IP address
-	su2ip_addr(&ip, &(evp->dst->to));
-	port = su_getport(&(evp->dst->to));
-	s.s = ip_addr2a(&ip);
-	s.len = strlen(s.s);
-	
-	// DEBUG
-	fprintf(stderr, "\n\n[outgoing] RCV: %p - DST: %p - FROM: %s:%s - IPADDR: %s:%d\n\n",
-			evp->rcv,
-			evp->dst,
-			evp->dst->send_sock->address_str.s,
-			evp->dst->send_sock->port_no_str.s,
-			s.s,
-			port);
+	nio_evrt_netinfo = &netinfo;
+	memset(&netinfo, 0, sizeof(sr_net_info_t));
+	netinfo.rcv = evp->rcv;
+	netinfo.dst = evp->dst;
 
 	nio_is_incoming = 0;
 	init_run_actions_ctx(&ra_ctx);
@@ -241,4 +233,12 @@ char *nio_msg_update(sip_msg_t *msg, unsigned int *olen)
 	dst.proto = PROTO_UDP;
 	return build_req_buf_from_sip_req(
 			msg, olen, &dst, BUILD_NO_LOCAL_VIA | BUILD_NO_VIA1_UPDATE, NULL);
+}
+
+/**
+ *
+ */
+sr_net_info_t *nio_evrt_netinfo_get(void)
+{
+	return nio_evrt_netinfo; 
 }

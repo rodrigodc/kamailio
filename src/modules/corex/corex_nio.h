@@ -45,5 +45,6 @@ int nio_check_incoming(void);
 char *nio_msg_update(sip_msg_t *msg, unsigned int *olen);
 
 int nio_intercept_init(void);
+sr_net_info_t *nio_evrt_netinfo_get(void);
 
 #endif
