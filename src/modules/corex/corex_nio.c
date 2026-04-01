@@ -102,6 +102,10 @@ int nio_msg_received(sr_event_param_t *evp)
 	memset(&msg, 0, sizeof(sip_msg_t));
 	msg.buf = obuf->s;
 	msg.len = obuf->len;
+	msg.rcv = *evp->rcv;
+
+	// DEBUG
+	fprintf(stderr, "[incoming] RCV: %p - DST: %p\n", evp->rcv, evp->dst);
 
 	nio_is_incoming = 1;
 	init_run_actions_ctx(&ra_ctx);
@@ -152,6 +156,9 @@ int nio_msg_sent(sr_event_param_t *evp)
 	struct usr_avp *avp;
 	struct run_act_ctx ra_ctx;
 	str nbuf = STR_NULL;
+	struct ip_addr ip;
+	str s;
+	int port;
 
 	obuf = (str *)evp->data;
 
@@ -162,6 +169,21 @@ int nio_msg_sent(sr_event_param_t *evp)
 	memset(&msg, 0, sizeof(sip_msg_t));
 	msg.buf = obuf->s;
 	msg.len = obuf->len;
+
+	// get destination IP address
+	su2ip_addr(&ip, &(evp->dst->to));
+	port = su_getport(&(evp->dst->to));
+	s.s = ip_addr2a(&ip);
+	s.len = strlen(s.s);
+	
+	// DEBUG
+	fprintf(stderr, "\n\n[outgoing] RCV: %p - DST: %p - FROM: %s:%s - IPADDR: %s:%d\n\n",
+			evp->rcv,
+			evp->dst,
+			evp->dst->send_sock->address_str.s,
+			evp->dst->send_sock->port_no_str.s,
+			s.s,
+			port);
 
 	nio_is_incoming = 0;
 	init_run_actions_ctx(&ra_ctx);

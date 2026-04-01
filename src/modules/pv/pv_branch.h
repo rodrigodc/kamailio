@@ -41,6 +41,9 @@ int pv_get_rcv(struct sip_msg *msg, pv_param_t *param, pv_value_t *res);
 int pv_set_rcv(sip_msg_t *msg, pv_param_t *param, int op, pv_value_t *val);
 int pv_parse_rcv_name(pv_spec_p sp, str *in);
 
+int pv_get_nio(struct sip_msg *msg, pv_param_t *param, pv_value_t *res);
+int pv_parse_nio_name(pv_spec_p sp, str *in);
+
 int pv_get_nh(struct sip_msg *msg, pv_param_t *param, pv_value_t *res);
 int pv_parse_nh_name(pv_spec_p sp, str *in);
 

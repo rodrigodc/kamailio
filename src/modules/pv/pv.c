@@ -79,6 +79,8 @@ static pv_export_t mod_pvs[] = {
 			pv_parse_branchx_name, 0, 0, 0},
 	{{"mi", (sizeof("mi") - 1)}, /* message id */
 			PVT_OTHER, pv_get_msgid, 0, 0, 0, 0, 0},
+	{{"nio", (sizeof("nio") - 1)}, /* nio */
+			PVT_OTHER, pv_get_nio, 0, pv_parse_nio_name, 0, 0, 0},
 	{{"stat", sizeof("stat") - 1}, /* statistics */
 			PVT_OTHER, pv_get_stat, 0, pv_parse_stat_name, 0, 0, 0},
 	{{"sel", sizeof("sel") - 1}, /* select */
